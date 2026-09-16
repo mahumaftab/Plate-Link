@@ -1,0 +1,57 @@
+// Prisma schema for PlateLink.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  // Generated client lives inside src/ so TypeScript can import it.
+  // It is git-ignored and rebuilt with `npm run prisma:generate`.
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique // always stored lowercased + trimmed
+  passwordHash String // argon2id hash, never the plaintext password
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions Session[]
+  vehicles Vehicle[]
+}
+
+// One row per logged-in browser/device.
+// The cookie holds a random token; we store only its SHA-256 hash so a
+// database leak cannot be used to forge session cookies.
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  // If the user is deleted, their sessions go with them.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// A vehicle registered by a user, identified by its plate number.
+// The plate is stored normalized (uppercase, no spaces/hyphens) so that
+// "ab-12 cd" and "AB12CD" are treated as the same vehicle.
+model Vehicle {
+  id        String   @id @default(uuid())
+  plate     String   @unique // one physical vehicle = one row, platform-wide
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // If the user is deleted, their vehicles go with them.
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  // Fast lookup of "all vehicles for this user"
+  @@index([ownerId])
+}
