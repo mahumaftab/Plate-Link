@@ -2,21 +2,29 @@
 // service, sets cookies, sends the response. No business logic here.
 import type { Request, Response } from "express";
 import * as authService from "./auth.service";
-import { SESSION_COOKIE_NAME, deleteSession, sessionCookieOptions } from "./session";
+import {
+  SESSION_COOKIE_NAME,
+  deleteSession,
+  sessionCookieOptions,
+  clearSessionCookieOptions,
+} from "./session";
 import type { SignupInput, LoginInput } from "./auth.schemas";
 
-export async function signup(req: Request, res: Response): Promise<void> {
-  // Safe to cast: validateBody(signupSchema) already ran on this route.
-  const input = req.body as SignupInput;
-  const { user, sessionToken } = await authService.signup(input);
+export async function signup(
+  req: Request<Record<string, string>, unknown, SignupInput>,
+  res: Response,
+): Promise<void> {
+  const { user, sessionToken } = await authService.signup(req.body);
 
   res.cookie(SESSION_COOKIE_NAME, sessionToken, sessionCookieOptions());
   res.status(201).json({ user });
 }
 
-export async function login(req: Request, res: Response): Promise<void> {
-  const input = req.body as LoginInput;
-  const { user, sessionToken } = await authService.login(input);
+export async function login(
+  req: Request<Record<string, string>, unknown, LoginInput>,
+  res: Response,
+): Promise<void> {
+  const { user, sessionToken } = await authService.login(req.body);
 
   res.cookie(SESSION_COOKIE_NAME, sessionToken, sessionCookieOptions());
   res.status(200).json({ user });
@@ -28,7 +36,7 @@ export async function logout(req: Request, res: Response): Promise<void> {
     await deleteSession(req.session.id);
   }
 
-  res.clearCookie(SESSION_COOKIE_NAME, sessionCookieOptions());
+  res.clearCookie(SESSION_COOKIE_NAME, clearSessionCookieOptions());
   res.status(204).send();
 }
 

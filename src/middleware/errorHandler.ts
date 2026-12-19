@@ -2,7 +2,6 @@
 // Express 5 automatically forwards rejected promises from async handlers.
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError";
-import { isProduction } from "../config/env";
 
 // For routes that do not exist. Registered after all real routes.
 export function notFound(req: Request, _res: Response, next: NextFunction): void {
@@ -34,7 +33,7 @@ export function errorHandler(
   // Anything else is a bug. Log it for us, hide details from the client.
   console.error("Unhandled error:", err);
   res.status(500).json({
-    error: { message: isProduction ? "Internal server error" : String(err) },
+    error: { message: "Internal server error" },
   });
 }
 

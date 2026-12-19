@@ -7,6 +7,7 @@
 interface AuthenticatedUser {
   id: string;
   email: string;
+  createdAt: Date;
 }
 
 interface AuthenticatedSession {

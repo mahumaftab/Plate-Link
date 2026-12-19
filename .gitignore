@@ -10,3 +10,18 @@ src/generated
 # AI editor skill folders
 .agents/
 .windsurf/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Generated files
+node_modules/
+dist/
+src/generated/
+
+# AI editor temporary files
+.agents/
+.windsurf/
+.claude/skills/

@@ -46,3 +46,13 @@ export function sessionCookieOptions(): CookieOptions {
     maxAge: SESSION_TTL_MS,
   };
 }
+
+// Options for clearing the session cookie. Omits maxAge so the browser deletes it immediately.
+export function clearSessionCookieOptions(): CookieOptions {
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProduction,
+    path: "/",
+  };
+}

@@ -8,7 +8,7 @@ import {
   SESSION_COOKIE_NAME,
   hashSessionToken,
   deleteSession,
-  sessionCookieOptions,
+  clearSessionCookieOptions,
 } from "../modules/auth/session";
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -21,18 +21,18 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
   const session = await prisma.session.findUnique({
     where: { tokenHash: hashSessionToken(token) },
-    include: { user: { select: { id: true, email: true } } },
+    include: { user: { select: { id: true, email: true, createdAt: true } } },
   });
 
   if (!session) {
-    res.clearCookie(SESSION_COOKIE_NAME, sessionCookieOptions());
+    res.clearCookie(SESSION_COOKIE_NAME, clearSessionCookieOptions());
     throw new AppError(401, "Not authenticated");
   }
 
   if (session.expiresAt < new Date()) {
     // Clean up the stale row so the table does not fill with dead sessions.
     await deleteSession(session.id);
-    res.clearCookie(SESSION_COOKIE_NAME, sessionCookieOptions());
+    res.clearCookie(SESSION_COOKIE_NAME, clearSessionCookieOptions());
     throw new AppError(401, "Session expired");
   }
 

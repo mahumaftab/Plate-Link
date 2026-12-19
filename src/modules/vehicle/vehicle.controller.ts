@@ -14,10 +14,11 @@ function currentUserId(req: Request): string {
   return req.user.id;
 }
 
-export async function create(req: Request, res: Response): Promise<void> {
-  // Safe to cast: validateBody(createVehicleSchema) already ran on this route.
-  const input = req.body as CreateVehicleInput;
-  const vehicle = await vehicleService.createVehicle(currentUserId(req), input);
+export async function create(
+  req: Request<Record<string, string>, unknown, CreateVehicleInput>,
+  res: Response,
+): Promise<void> {
+  const vehicle = await vehicleService.createVehicle(currentUserId(req), req.body);
 
   res.status(201).json({ vehicle });
 }
@@ -28,10 +29,11 @@ export async function listMine(req: Request, res: Response): Promise<void> {
   res.status(200).json({ vehicles });
 }
 
-export async function remove(req: Request, res: Response): Promise<void> {
-  // validateParams(vehicleIdParamsSchema) already confirmed this is a UUID.
-  const vehicleId = req.params["id"] as string;
-  await vehicleService.deleteMyVehicle(currentUserId(req), vehicleId);
+export async function remove(
+  req: Request<{ id: string }>,
+  res: Response,
+): Promise<void> {
+  await vehicleService.deleteMyVehicle(currentUserId(req), req.params.id);
 
   res.status(204).send();
 }
